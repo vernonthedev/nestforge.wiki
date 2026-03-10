@@ -29,6 +29,18 @@ nestforge new my-nestforge-app
 cd my-nestforge-app
 ```
 
+The initial scaffold keeps app bootstrap files at the root of `src/`:
+
+```text
+src/
+  app_config.rs
+  app_controller.rs
+  app_module.rs
+  health_controller.rs
+```
+
+Feature modules can still use nested `controllers/`, `services/`, and `dto/` folders when you generate them that way.
+
 ## 4. Run the Server
 
 NestForge projects use standard Cargo commands:
@@ -38,6 +50,57 @@ cargo run
 ```
 
 By default, the server will be available at [http://127.0.0.1:3000](http://127.0.0.1:3000).
+
+---
+
+## Generator Layouts
+
+NestForge supports two generator layouts:
+
+- `nested`: controllers, services, and DTOs go into their own subfolders.
+- `flat`: generated files stay side-by-side in the feature folder.
+
+Use `--flat` when generating a module or resource:
+
+```bash
+nestforge g module users --flat
+nestforge g resource users --module users --flat
+```
+
+When you run the resource generator in a terminal, NestForge can prompt for DTO fields and required/optional flags so the generated `Create*Dto`, `Update*Dto`, and entity DTO are usable immediately. Use `--no-prompt` if you want the default scaffold without interaction.
+
+Flat layout output:
+
+```text
+src/users/
+  mod.rs
+  controller.rs
+  service.rs
+  user_dto.rs
+  create_user_dto.rs
+  update_user_dto.rs
+  users_controller.rs
+  users_service.rs
+```
+
+Nested layout output:
+
+```text
+src/users/
+  mod.rs
+  controllers/
+    controller.rs
+    users_controller.rs
+  services/
+    service.rs
+    users_service.rs
+  dto/
+    user_dto.rs
+    create_user_dto.rs
+    update_user_dto.rs
+```
+
+If you prefer the older nested layout, just omit `--flat`.
 
 ---
 
@@ -102,5 +165,7 @@ async fn main() -> anyhow::Result<()> {
 ## Next Steps
 
 - **Add OpenAPI Documentation**: Learn how to [setup OpenAPI from scratch](./auth-openapi.md).
+- **Export a Static Spec**: Run `nestforge export-docs --format yaml --output docs/openapi.yaml` once your app enables the `openapi` feature.
 - **Generate Features**: Use `nestforge g module <name>` to add new features.
+- **Use Flat Feature Layouts**: Pass `--flat` to keep generated controllers, services, and DTOs directly in the feature folder, for example `nestforge g resource users --module users --flat`.
 - **Dependency Injection**: Explore the [Module System](./module-system.md).
